@@ -8,7 +8,7 @@ export const EventProvider = ({ children }) => {
     try {
       const saved = localStorage.getItem('campus_events');
       return saved ? JSON.parse(saved) : initialEvents;
-    } catch (e) {
+    } catch {
       return initialEvents;
     }
   });
@@ -17,7 +17,7 @@ export const EventProvider = ({ children }) => {
     try {
       const saved = localStorage.getItem('campus_registrations');
       return saved ? JSON.parse(saved) : initialRegistrations;
-    } catch (e) {
+    } catch {
       return initialRegistrations;
     }
   });
@@ -26,7 +26,7 @@ export const EventProvider = ({ children }) => {
     try {
       const saved = localStorage.getItem('campus_current_user');
       return saved ? JSON.parse(saved) : { name: 'Alex Morgan', studentId: 'CS2026019', email: 'alex.morgan@campus.edu', department: 'Computer Science' };
-    } catch (e) {
+    } catch {
       return { name: 'Alex Morgan', studentId: 'CS2026019', email: 'alex.morgan@campus.edu', department: 'Computer Science' };
     }
   });
@@ -34,19 +34,19 @@ export const EventProvider = ({ children }) => {
   useEffect(() => {
     try {
       localStorage.setItem('campus_events', JSON.stringify(events));
-    } catch (e) {}
+    } catch {}
   }, [events]);
 
   useEffect(() => {
     try {
       localStorage.setItem('campus_registrations', JSON.stringify(registrations));
-    } catch (e) {}
+    } catch {}
   }, [registrations]);
 
   useEffect(() => {
     try {
       localStorage.setItem('campus_current_user', JSON.stringify(currentUser));
-    } catch (e) {}
+    } catch {}
   }, [currentUser]);
 
   // Event actions
@@ -76,6 +76,13 @@ export const EventProvider = ({ children }) => {
   const registerForEvent = (eventId, studentData) => {
     const event = events.find((e) => e.id === eventId);
     if (!event) throw new Error('Event not found');
+
+    const confirmedRegistrations = registrations.filter(
+      (r) => r.eventId === eventId && r.status === 'Confirmed'
+    );
+    if (confirmedRegistrations.length >= event.capacity) {
+      throw new Error('This event has reached its capacity.');
+    }
 
     // check if already registered with this student ID or email
     const existing = registrations.find(

@@ -2,7 +2,6 @@ import {
   Calendar,
   Users,
   Ticket,
-  MapPin,
   Clock,
   ChevronRight,
   ExternalLink,

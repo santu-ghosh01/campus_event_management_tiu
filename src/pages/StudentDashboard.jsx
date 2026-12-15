@@ -1,22 +1,21 @@
 import {
-  Calendar,
-  Clock,
   List,
-  XCircle,
-  CheckCircle,
-  ExternalLink,
 } from 'lucide-react';
 import { useState } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
 import { useEvents } from '../context/EventContext';
+import { useAuth } from '../context/AuthContext';
 
 export default function StudentDashboard() {
-  const { registrations, cancelRegistration, currentUser } = useEvents();
-  const navigate = useNavigate();
+  const { registrations, cancelRegistration } = useEvents();
+  const { currentUser } = useAuth();
   const [showCancelled, setShowCancelled] = useState(false);
 
-  const activeRegs = registrations.filter((r) => r.status === 'Confirmed');
-  const cancelledRegs = registrations.filter((r) => r.status === 'Cancelled');
+  const userRegistrations = registrations.filter(
+    (registration) =>
+      registration.email?.toLowerCase() === currentUser?.email?.toLowerCase()
+  );
+  const activeRegs = userRegistrations.filter((r) => r.status === 'Confirmed');
+  const cancelledRegs = userRegistrations.filter((r) => r.status === 'Cancelled');
   const visibleRegs = showCancelled ? cancelledRegs : activeRegs;
 
   const statusColors = {
@@ -38,7 +37,7 @@ export default function StudentDashboard() {
         <div className="card p-6">
           <p className="text-sm text-gray-500">Total Registrations</p>
           <p className="text-2xl font-bold text-gray-900 mt-1">
-            {registrations.length}
+            {userRegistrations.length}
           </p>
         </div>
         <div className="card p-6">
@@ -58,11 +57,11 @@ export default function StudentDashboard() {
       <div className="flex items-center gap-2 mb-4">
         <button
           onClick={() => setShowCancelled(!showCancelled)}
-          className="px-3 py-1.5 rounded-lg text-sm font-medium transition-all border ${
+          className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-all border ${
             showCancelled
               ? 'bg-red-50 text-red-600 border-red-200'
               : 'bg-gray-100 text-gray-600 border-gray-200 hover:bg-gray-200'
-          }"
+          }`}
         >
           {showCancelled ? 'Hide Cancelled' : 'Show Cancelled'}
         </button>

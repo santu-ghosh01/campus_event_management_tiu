@@ -7,15 +7,25 @@ import {
   ChevronLeft,
 } from 'lucide-react';
 import { useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Link, useParams } from 'react-router-dom';
 import { useEvents } from '../context/EventContext';
+import { useAuth } from '../context/AuthContext';
 
 export default function EventDetails() {
-  const { events, registerForEvent, currentUser } = useEvents();
-  const navigate = useNavigate();
+  const { events, registerForEvent } = useEvents();
+  const { currentUser } = useAuth();
   const { id } = useParams();
 
   const event = events.find((e) => e.id === id);
+  const [isRegistering, setIsRegistering] = useState(false);
+  const [registrationSuccess, setRegistrationSuccess] = useState(false);
+  const [formData, setFormData] = useState({
+    name: currentUser?.name || '',
+    email: currentUser?.email || '',
+    studentId: currentUser?.studentId || '',
+    department: currentUser?.department || '',
+  });
+  const [error, setError] = useState('');
 
   if (!event) {
     return (
@@ -27,16 +37,6 @@ export default function EventDetails() {
       </div>
     );
   }
-
-  const [isRegistering, setIsRegistering] = useState(false);
-  const [registrationSuccess, setRegistrationSuccess] = useState(false);
-  const [formData, setFormData] = useState({
-    name: currentUser.name || '',
-    email: currentUser.email || '',
-    studentId: currentUser.studentId || '',
-    department: currentUser.department || '',
-  });
-  const [error, setError] = useState('');
 
   const handleSubmit = (e) => {
     e.preventDefault();
@@ -96,6 +96,7 @@ export default function EventDetails() {
           <ChevronLeft className="w-4 h-4" /> Back to Events
         </Link>
       </nav>
+    
 
       <article className="card overflow-hidden">
         <div className="h-64 overflow-hidden">
@@ -107,7 +108,7 @@ export default function EventDetails() {
         </div>
         <div className="p-6 md:p-8">
           <div className="flex items-center gap-2 mb-3">
-            <span className={`badge border ${categoryColors[event.category] || 'bg-gray-100 text-gray-700 border-gray-200'`}>
+            <span className={`badge border ${categoryColors[event.category] || 'bg-gray-100 text-gray-700 border-gray-200'}`}>
               {event.category}
             </span>
             <span className="text-xs font-medium text-gray-500">
@@ -161,9 +162,19 @@ export default function EventDetails() {
             <h3 className="text-sm font-bold text-blue-900 mb-2">
               Register for this Event
             </h3>
+            {!currentUser ? (
+              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                <p className="text-sm text-blue-700">Sign in to reserve your spot.</p>
+                <Link to="/login" state={{ from: `/events/${id}` }} className="btn-primary text-center">
+                  Login to Register
+                </Link>
+              </div>
+            ) : (
             <p className="text-sm text-blue-700 mb-4">
               Fill in your details to reserve your spot.
             </p>
+            )}
+            {currentUser && (
             <form onSubmit={handleSubmit} className="space-y-3">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
@@ -240,6 +251,7 @@ export default function EventDetails() {
                 )}
               </button>
             </form>
+            )}
           </div>
         </div>
       </article>

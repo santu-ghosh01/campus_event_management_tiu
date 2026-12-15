@@ -1,12 +1,9 @@
 import {
   Save,
   Trash2,
-  Calendar,
-  Clock,
-  Users,
   ArrowLeft,
 } from 'lucide-react';
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { useNavigate, useParams, Link } from 'react-router-dom';
 import { useEvents } from '../context/EventContext';
 import { CATEGORIES } from '../data';
@@ -19,33 +16,31 @@ export default function AdminEvents() {
   const isEditMode = !!id;
   const eventToEdit = events.find((e) => e.id === id);
 
-  const [formData, setFormData] = useState({
-    title: '',
-    category: 'Technology',
-    date: '',
-    time: '',
-    venue: '',
-    description: '',
-    capacity: '',
-    image: '',
-    organizer: '',
-  });
-
-  useEffect(() => {
-    if (isEditMode && eventToEdit) {
-      setFormData({
-        title: eventToEdit.title,
-        category: eventToEdit.category,
-        date: eventToEdit.date,
-        time: eventToEdit.time,
-        venue: eventToEdit.venue,
-        description: eventToEdit.description,
-        capacity: eventToEdit.capacity.toString(),
-        image: eventToEdit.image,
-        organizer: eventToEdit.organizer,
-      });
-    }
-  }, [isEditMode, eventToEdit]);
+  const [formData, setFormData] = useState(
+    isEditMode && eventToEdit
+      ? {
+          title: eventToEdit.title,
+          category: eventToEdit.category,
+          date: eventToEdit.date,
+          time: eventToEdit.time,
+          venue: eventToEdit.venue,
+          description: eventToEdit.description,
+          capacity: eventToEdit.capacity.toString(),
+          image: eventToEdit.image,
+          organizer: eventToEdit.organizer,
+        }
+      : {
+          title: '',
+          category: 'Technology',
+          date: '',
+          time: '',
+          venue: '',
+          description: '',
+          capacity: '',
+          image: '',
+          organizer: '',
+        }
+  );
 
   const handleChange = (field, value) => {
     setFormData((prev) => ({ ...prev, [field]: value }));

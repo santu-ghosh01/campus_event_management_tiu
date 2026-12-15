@@ -5,12 +5,11 @@ import {
   AlertCircle,
   ArrowRight,
 } from 'lucide-react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { useEvents } from '../context/EventContext';
 
 export default function AdminDashboard() {
   const { events, registrations } = useEvents();
-  const navigate = useNavigate();
 
   const totalEvents = events.length;
   const totalRegistrations = registrations.length;
